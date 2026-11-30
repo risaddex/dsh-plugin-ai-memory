@@ -31,6 +31,7 @@ export async function runCredentialChecks({ check, ROOT }) {
   const literal = renderBlock({ ...base, tokenRef: '' })
   check('literal row keeps the bearer', literal.includes(`Authorization: 'Bearer ${LITERAL}'`))
   check('literal row has no expandTemplates', !literal.includes('expandTemplates'))
+  check('literal row has no inject', !literal.includes('inject:'))
 
   // 2. tokenRef: template, expandTemplates, no literal
   const templated = renderBlock({ ...base, tokenRef: 'AI_MEMORY_TOKEN' })
@@ -42,6 +43,7 @@ export async function runCredentialChecks({ check, ROOT }) {
     '- insert:',
     '    - id: ai-memory-mcp',
     "      name: '@deepseek-ai/dsh-mcp-client'",
+    '      inject: [credentials]',
     '      config:',
     '        expandTemplates: true',
     "        serverName: 'ai_memory'",

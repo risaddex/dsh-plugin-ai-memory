@@ -69,7 +69,7 @@ The panel persists its own layer at
 | `enabled` | `true` | Master switch: off disables capture, MCP management and staging. |
 | `serverUrl` | `http://127.0.0.1:49374` | ai-memory server base URL — local, or a remote workstream server. |
 | `token` | `''` | Static bearer. **Auto-detected** from `<dataDir>/auth-token` / `auth-header` when blank (what `ai-memory install-hooks --apply` writes). Ignored when `tokenRef` is set. |
-| `tokenRef` | `''` | DSH credential name holding the bearer (e.g. `AI_MEMORY_TOKEN` under `refs` in `~/.dsh/.credentials.yaml`). Wins over `token`: the MCP row gets `expandTemplates: true` + `Authorization: 'Bearer ${credential:<tokenRef>}'`, hooks and panel calls resolve it through `ctx.credentials` per request, so rotation only touches the credential store. Saving it drops a stored literal `token`. |
+| `tokenRef` | `''` | DSH credential name holding the bearer (e.g. `AI_MEMORY_TOKEN` under `refs` in `~/.dsh/.credentials.yaml`). Wins over `token`: the MCP row gets `expandTemplates: true`, `Authorization: 'Bearer ${credential:<tokenRef>}'` and a row-level `inject: [credentials]`, hooks and panel calls resolve it through `ctx.credentials` per request, so rotation only touches the credential store. Saving it drops a stored literal `token`. |
 | `dataDir` | platform default¹ | ai-memory data dir: hook spool, session state, `auth-token`. |
 | `capture` | `true` | Run the lifecycle hooks. |
 | `captureMode` | `scripts` | `scripts` runs `hooks/dsh/*.sh`; `native` runs `ai-memory hook --event … --agent dsh`. |
@@ -162,6 +162,24 @@ row in the active profile's patch layer,
         toolCallTimeoutMs: 120000
 # <<< dsh-plugin-ai-memory: managed MCP row <<<
 ```
+
+With `tokenRef` set, the row is written in its templated form instead:
+
+```yaml
+    - id: ai-memory-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      inject: [credentials]
+      config:
+        expandTemplates: true
+        ...
+          Authorization: 'Bearer ${credential:AI_MEMORY_TOKEN}'
+```
+
+The row-level `inject: [credentials]` is required: `dsh-mcp-client` resolves the
+template through the Host credentials provider and refuses to activate when that
+provider is not injected into the entry (`MCP credential templates require a
+credentials provider`), registering no tools at all. The literal-bearer form
+carries no `inject` and needs no provider.
 
 This is exactly the fragment `ai-memory install-mcp --client dsh` prints, with a
 stable row id so it can be updated or removed deterministically. The profile
