@@ -1,4 +1,15 @@
-# dsh-plugin-ai-memory
+# dsh-plugin-ai-memory — frozen, moved to `dsh-plugins`
+
+> **Moved.** This plugin now lives in the `dsh-plugins` monorepo as
+> [`packages/dsh-plugin-ai-memory`](https://github.com/risaddex/dsh-plugins/tree/main/packages/dsh-plugin-ai-memory),
+> packaged as `@risaddex/dsh-plugin-ai-memory`. **This repository is frozen:** no further
+> commits land here, and issues and pull requests belong in the monorepo. The full history
+> was imported into the monorepo, so `git log --follow` there reaches the commits below.
+>
+> **Movido.** O plugin agora vive no monorepo `dsh-plugins`, em
+> `packages/dsh-plugin-ai-memory`, empacotado como `@risaddex/dsh-plugin-ai-memory`.
+> Este repositório está congelado. O histórico completo foi importado para o monorepo.
+> O texto abaixo descreve a última versão publicada aqui e fica como registro.
 
 DeepSeek Harness (DSH) plugin that makes [ai-memory](https://github.com/akitaonrails/ai-memory)
 the harness's **global** memory layer, with a left-sidebar panel to configure it.
